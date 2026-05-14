@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ELUX — Tu Visión, Tu Vídeo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Fuentes con fallback de sistema — nunca bloquean el JS */
+:root {
+  --bg:    #030303;
+  --bg1:   #080808;
+  --bg2:   #0e0e0e;
+  --brd:   #1a1a1a;
+  --brd2:  #2a2a2a;
+  --text:  #888888;
+  --textB: #cccccc;
+  --textD: #383838;
+  --amber: #c8a04a;
+  --ambD:  #7a5f28;
+  --ambB:  #f0cc80;
+  --white: #eeeeee;
+  --sft:   env(safe-area-inset-top, 0px);
+  --sfb:   env(safe-area-inset-bottom, 0px);
+  --sfl:   env(safe-area-inset-left, 0px);
+  --sfr:   env(safe-area-inset-right, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{overflow-x:hidden;}
+body{
+  width:100%;
+  min-height:100dvh;
+  min-height:-webkit-fill-available;
+  background:var(--bg);color:var(--text);
+  font-family:'Space Mono','Courier New',monospace;font-size:13px;line-height:1.7;
+  -webkit-overflow-scrolling:touch;
+}
+.screen{display:none;min-height:100dvh;min-height:-webkit-fill-available;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* HEADER */
+.hdr{
+  border-bottom:1px solid var(--brd);
+  padding:13px 26px;
+  padding-top:calc(13px + var(--sft));
+  padding-left:calc(26px + var(--sfl));
+  padding-right:calc(26px + var(--sfr));
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg1);
+  position:-webkit-sticky;position:sticky;top:0;z-index:10;
+}
+.hdr-logo{font-family:'Bebas Neue','Arial Black',sans-serif;font-size:20px;letter-spacing:.2em;color:var(--ambB);}
+.hdr-r{font-size:9px;letter-spacing:.18em;color:var(--textD);}
+
+/* BUTTONS — mínimo 44px (iOS HIG) */
+.btn{
+  background:var(--bg2);border:1px solid var(--brd2);color:var(--textB);
+  padding:13px 20px;min-height:44px;
+  cursor:pointer;font-family:'Space Mono','Courier New',monospace;
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  border-radius:0;-webkit-appearance:none;
+  transition:background .15s;
+}
+.btn:active{background:var(--brd2);}
+.btn.p{border-color:var(--ambD);color:var(--ambB);}
+.btn.p:active{background:var(--ambD);color:var(--bg);}
+.btn.g{background:transparent;border-color:var(--brd);color:var(--textD);font-size:10px;padding:11px 14px;min-height:44px;}
+.btn.g:active{color:var(--text);border-color:var(--textD);}
+
+/* INPUTS — 16px OBLIGATORIO en iOS para evitar zoom automático */
+textarea,input[type=text],input[type=url]{
+  background:var(--bg1);border:1px solid var(--brd);color:var(--textB);
+  padding:13px;font-family:'Space Mono','Courier New',monospace;
+  font-size:16px;line-height:1.7;width:100%;
+  border-radius:0;-webkit-appearance:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .15s;
+}
+textarea{resize:none;}
+textarea:focus,input:focus{outline:none;border-color:var(--ambD);}
+.ref-row{display:flex;gap:8px;margin-bottom:8px;}
+.ref-row input{flex:1;min-width:0;}
+.ref-list{margin-bottom:12px;min-height:30px;}
+.ref-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--bg2);border:1px solid var(--brd2);
+  padding:10px 12px;min-height:44px;
+  font-size:11px;color:var(--textD);margin:3px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  word-break:break-all;
+}
+.ref-tag:active{border-color:var(--textD);color:var(--text);}
+
+/* LAYOUT */
+.wrap{
+  max-width:760px;width:100%;margin:0 auto;
+  padding:36px 22px;
+  padding-left:calc(22px + var(--sfl));
+  padding-right:calc(22px + var(--sfr));
+  padding-bottom:calc(36px + var(--sfb));
+  flex:1;
+}
+
+/* INTRO */
+#si{align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#si::before{
+  content:'';position:fixed;inset:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 59px,var(--brd) 59px,var(--brd) 60px),
+    repeating-linear-gradient(90deg,transparent,transparent 59px,var(--brd) 59px,var(--brd) 60px);
+  opacity:.08;pointer-events:none;
+}
+.ic{
+  max-width:660px;width:100%;position:relative;z-index:1;
+  padding:40px 22px;
+  padding-top:calc(40px + var(--sft));
+  padding-bottom:calc(40px + var(--sfb));
+  padding-left:calc(22px + var(--sfl));
+  padding-right:calc(22px + var(--sfr));
+}
+.i-tag{font-size:9px;letter-spacing:.3em;color:var(--textD);margin-bottom:18px;}
+.i-name{
+  font-family:'Bebas Neue','Arial Black',sans-serif;
+  font-size:clamp(64px,22vw,120px);
+  line-height:.88;color:var(--white);margin-bottom:6px;
+}
+.i-sub{
+  font-family:'Bebas Neue','Arial Black',sans-serif;
+  font-size:clamp(15px,5vw,26px);
+  letter-spacing:.1em;color:var(--amber);margin-bottom:28px;
+}
+.i-msg{
+  font-size:15px;color:var(--text);line-height:2;
+  margin-bottom:18px;border-left:2px solid var(--brd2);padding-left:16px;
+}
+.i-msg strong{color:var(--textB);font-weight:normal;}
+.i-time{font-size:12px;color:var(--textD);margin-bottom:32px;padding:12px 14px;border:1px solid var(--brd);}
+
+/* CUESTIONARIO — mobile: columna única / desktop: sidebar */
+#sq .ql{display:flex;flex-direction:column;flex:1;}
+.qs{display:none;}
+.mob-prog{
+  background:var(--bg1);border-bottom:1px solid var(--brd);
+  padding:10px 22px;
+  padding-left:calc(22px + var(--sfl));
+  padding-right:calc(22px + var(--sfr));
+}
+.mob-lbl{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.16em;color:var(--textD);margin-bottom:6px;}
+.po{height:2px;background:var(--brd2);}
+.pi{height:100%;background:var(--amber);transition:width .3s;}
+.qm{
+  padding:28px 22px;
+  padding-left:calc(22px + var(--sfl));
+  padding-right:calc(22px + var(--sfr));
+  padding-bottom:calc(28px + var(--sfb));
+  flex:1;max-width:700px;width:100%;margin:0 auto;
+}
+.q-n{font-size:9px;letter-spacing:.22em;color:var(--textD);margin-bottom:8px;}
+.q-t{
+  font-family:'Bebas Neue','Arial Black',sans-serif;
+  font-size:clamp(20px,6vw,30px);
+  letter-spacing:.04em;color:var(--white);line-height:1.15;margin-bottom:14px;
+}
+.q-h{font-size:13px;color:var(--textD);line-height:1.9;margin-bottom:20px;padding-left:14px;border-left:2px solid var(--brd);}
+.q-ta{height:160px;margin-bottom:10px;}
+.q-hint{font-size:12px;color:var(--textD);margin-bottom:18px;font-style:italic;}
+.q-btns{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.q-nav{display:flex;gap:10px;align-items:center;margin-top:6px;}
+
+/* ESCALA */
+.escala{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px;}
+.eo{
+  background:var(--bg1);border:1px solid var(--brd);
+  padding:14px 4px;min-height:56px;
+  text-align:center;cursor:pointer;
+  font-family:'Bebas Neue','Arial Black',sans-serif;font-size:18px;color:var(--textD);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  border-radius:0;-webkit-appearance:none;
+  transition:all .15s;
+}
+.eo:active,.eo.sel{background:var(--ambD);border-color:var(--amber);color:var(--ambB);}
+.e-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--textD);margin-bottom:18px;gap:8px;}
+.e-lbl span{max-width:48%;line-height:1.4;}
+
+/* EXPORT */
+#sx .wrap{flex:1;}
+.ex-t{font-family:'Bebas Neue','Arial Black',sans-serif;font-size:38px;letter-spacing:.07em;color:var(--white);margin-bottom:8px;}
+.ex-s{font-size:11px;color:var(--textD);letter-spacing:.1em;margin-bottom:22px;}
+.ex-b{background:var(--bg1);border:1px solid var(--brd);padding:18px;margin-bottom:1px;}
+.ex-bl{font-size:10px;letter-spacing:.18em;color:var(--textD);margin-bottom:7px;text-transform:uppercase;}
+.ex-bv{font-size:13px;color:var(--textB);line-height:1.8;}
+.ex-bv.p{color:var(--textD);font-style:italic;}
+.ex-nota{
+  background:var(--bg2);border-left:3px solid var(--ambD);
+  padding:16px 18px;margin:20px 0;font-size:13px;color:var(--textD);line-height:1.9;
+}
+.ex-nota strong{color:var(--amber);font-weight:normal;}
+.ex-ac{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* MODAL para iOS */
+.mo{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.88);z-index:100;
+  align-items:flex-end;justify-content:center;
+}
+.mo.act{display:flex;}
+.mb{
+  background:var(--bg1);border:1px solid var(--brd2);border-bottom:none;
+  padding:24px 22px;
+  padding-bottom:calc(24px + var(--sfb));
+  width:100%;max-width:600px;
+  max-height:78dvh;
+  display:flex;flex-direction:column;gap:14px;
+}
+.mb-t{font-family:'Bebas Neue','Arial Black',sans-serif;font-size:22px;letter-spacing:.1em;color:var(--ambB);}
+.mb-s{font-size:12px;color:var(--textD);line-height:1.8;}
+.mb-j{
+  background:var(--bg);border:1px solid var(--brd);
+  padding:14px;font-size:11px;color:var(--textD);
+  overflow-y:auto;max-height:180px;
+  white-space:pre-wrap;word-break:break-all;
+  -webkit-overflow-scrolling:touch;
+  flex-shrink:0;
+}
+.mb-ac{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* TOAST */
+.toast{
+  position:fixed;
+  bottom:calc(22px + var(--sfb));
+  left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--ambD);
+  color:var(--ambB);padding:12px 20px;
+  font-size:12px;letter-spacing:.08em;
+  z-index:999;opacity:0;transition:opacity .3s;
+  pointer-events:none;white-space:nowrap;max-width:90vw;
+}
+.toast.vis{opacity:1;}
+
+/* DESKTOP */
+@media(min-width:640px){
+  #sq .ql{display:grid;grid-template-columns:180px 1fr;}
+  .qs{
+    display:block;background:var(--bg1);border-right:1px solid var(--brd);
+    padding:22px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    position:-webkit-sticky;position:sticky;top:49px;
+    height:calc(100dvh - 49px);
+  }
+  .mob-prog{display:none;}
+  .qm{padding:36px;max-width:none;}
+  .q-h{font-size:11px;}
+  .i-msg{font-size:12px;}
+  textarea,input[type=text],input[type=url]{font-size:12px;}
+  .btn:hover{background:var(--brd2);}
+  .btn.p:hover{background:var(--ambD);color:var(--bg);}
+  .btn.g:hover{color:var(--text);border-color:var(--textD);}
+  .eo:hover{background:var(--brd2);border-color:var(--textD);color:var(--text);}
+  .ref-tag:hover{border-color:var(--textD);color:var(--text);}
+}
+.qs-n{font-family:'Bebas Neue','Arial Black',sans-serif;font-size:22px;letter-spacing:.12em;color:var(--amber);margin-bottom:4px;}
+.qs-s{font-size:9px;letter-spacing:.18em;color:var(--textD);margin-bottom:18px;}
+.qs-pl{font-size:9px;letter-spacing:.14em;color:var(--textD);margin-bottom:5px;}
+.qnav{list-style:none;}
+.qnav li{padding:5px 7px;font-size:10px;color:var(--textD);cursor:pointer;border-left:2px solid transparent;line-height:1.4;}
+.qnav li.cur{color:var(--amber);border-left-color:var(--amber);}
+.qnav li.done{color:var(--textD);border-left-color:var(--brd2);}
+.qnav li.done::after{content:' ✓';color:var(--ambD);}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="si" class="screen active">
+  <div class="ic">
+    <div class="i-tag">PRODUCCIÓN AUDIOVISUAL — BRIEF DE PROYECTO</div>
+    <div class="i-name">ELUX</div>
+    <div class="i-sub">Cuéntame quién eres antes de que lo cuente yo</div>
+    <p class="i-msg">
+      Xule, tengo el material. Tengo las imágenes. Tengo los momentos.<br><br>
+      Lo que no tengo todavía es tu voz sobre todo eso.<br><br>
+      Este cuestionario no es técnico. Son preguntas sobre cómo te ves, cómo quieres que te vean y qué debe quedar en quien te vea por primera vez.<br><br>
+      <strong>No hay respuestas incorrectas. Hay respuestas tuyas.</strong>
+    </p>
+    <div class="i-time">Tiempo estimado: entre 10 y 20 minutos. Sin prisa.</div>
+    <button class="btn p" onclick="startQ()">EMPEZAR →</button>
+  </div>
+</div>
+
+<!-- CUESTIONARIO -->
+<div id="sq" class="screen">
+  <div class="hdr">
+    <div class="hdr-logo">ELUX</div>
+    <div class="hdr-r" id="qhdr">1 / 12</div>
+  </div>
+  <div class="mob-prog">
+    <div class="mob-lbl"><span id="mlbl">PREGUNTA 1 DE 12</span><span id="mpct">0%</span></div>
+    <div class="po"><div class="pi" id="prog" style="width:0%"></div></div>
+  </div>
+  <div class="ql">
+    <div class="qs">
+      <div class="qs-n">ELUX</div>
+      <div class="qs-s">BRIEF DE PRODUCCIÓN</div>
+      <div class="qs-pl">PROGRESO</div>
+      <div class="po" style="margin-bottom:18px;"><div class="pi" id="prog2" style="width:0%"></div></div>
+      <ul class="qnav" id="qnav"></ul>
+    </div>
+    <div class="qm" id="qm"></div>
+  </div>
+</div>
+
+<!-- EXPORT -->
+<div id="sx" class="screen">
+  <div class="hdr"><div class="hdr-logo">ELUX</div><div class="hdr-r">BRIEF COMPLETADO</div></div>
+  <div class="wrap">
+    <div class="ex-t">GRACIAS, XULE</div>
+    <div class="ex-s">ESTO ES LO QUE ME HAS CONTADO — REVÍSALO ANTES DE ENVIARLO</div>
+    <div id="exr"></div>
+    <div class="ex-nota">
+      <strong>Siguiente paso.</strong> Pulsa el botón de abajo para guardar o compartir tu brief.
+      Mándamelo por el canal que prefieras y con esto y el material que ya tengo preparo el plan completo de producción.
+    </div>
+    <div class="ex-ac">
+      <button class="btn g" onclick="backToQ()">← REVISAR</button>
+      <button class="btn p" onclick="guardarBrief()">GUARDAR Y ENVIAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL iOS -->
+<div class="mo" id="modal" onclick="cModal(event)">
+  <div class="mb" onclick="event.stopPropagation()">
+    <div class="mb-t">TU BRIEF ESTÁ LISTO</div>
+    <div class="mb-s" id="minst">Copia el contenido o usa el botón de compartir para enviármelo.</div>
+    <div class="mb-j" id="mjson"></div>
+    <div class="mb-ac">
+      <button class="btn p" onclick="copiarJSON()">COPIAR BRIEF</button>
+      <button class="btn" id="btnShare" style="display:none" onclick="compartir()">COMPARTIR →</button>
+      <button class="btn g" onclick="cModal()">CERRAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const S = { qi:0, resp:{}, esc:{}, refs:[] };
+
+const QS = [
+  { id:'q01', t:'texto', titulo:'¿Cómo describirías tu música a alguien que no te conoce de nada?', ayuda:'No el género. No la técnica. Lo que hace sentir. Como si se lo explicaras a alguien que tiene diez segundos para entenderte.', hint:'No hay respuesta técnica aquí. Solo la tuya.' },
+  { id:'q02', t:'texto', titulo:'¿Qué momento de esa sesión fue el más tuyo?', ayuda:'Estuve ahí, lo vi. Pero quiero que me lo digas tú. El momento en el que más eras tú. El que sientes que te representa mejor.', hint:'Puede ser un instante, una canción, un gesto, una energía.' },
+  { id:'q03', t:'texto', titulo:'¿Quién quieres que te vea en estos vídeos?', ayuda:'Describe a esa persona. ¿Te conoce o te descubre por primera vez? ¿Qué hace, qué escucha, dónde está cuando ve esto?', hint:'Piensa en una persona concreta, no en un público abstracto.' },
+  { id:'q04', t:'escala', titulo:'¿Cómo de oscuro o luminoso quieres el resultado?', ayuda:'No hablo solo de luz. Hablo de la energía visual. El peso emocional de las imágenes.', a:'Oscuro, denso, pesado', b:'Luminoso, abierto, libre' },
+  { id:'q05', t:'escala', titulo:'¿Qué ritmo tiene Elux cuando está en su elemento?', ayuda:'El ritmo visual del vídeo va a seguir al personaje. ¿Cómo te mueves tú cuando estás en tu momento?', a:'Lento, concentrado, meditativo', b:'Intenso, rápido, explosivo' },
+  { id:'q06', t:'texto', titulo:'¿Qué no quieres que aparezca en ninguno de los dos vídeos?', ayuda:'Imágenes, enfoques, estéticas, situaciones, ángulos. Lo que rompe con lo que eres.', hint:'Lo que haría que el vídeo no fuera tuyo.' },
+  { id:'q07', t:'refs', titulo:'Pega aquí los links de los vídeos que me mandaste como referencia', ayuda:'Los que más se parecen a lo que quieres. Pega cada link por separado. Si hay alguno que te gusta solo por una parte, cuéntame cuál.', hint:'YouTube, Instagram, TikTok, cualquier plataforma.' },
+  { id:'q08', t:'texto', titulo:'¿Hay algo en esas referencias que no quieres copiar?', ayuda:'A veces mandamos referencias que nos gustan por una parte pero que en otra no nos representan.', hint:'Estilo de montaje, energía, forma de filmar al artista, tipo de planos.' },
+  { id:'q09', t:'escala', titulo:'¿Qué quieres que sienta quien te ve por primera vez?', ayuda:'No lo que quieres que piense de ti. Lo que quieres que sienta en el cuerpo cuando termina el vídeo.', a:'Que te respeta desde la distancia', b:'Que te siente cerca, que le llegaste' },
+  { id:'q10', t:'texto', titulo:'¿Hay algún artista que haya construido su imagen de la manera que tú querrías construir la tuya?', ayuda:'No tiene que ser de tu género. Cualquier artista cuya imagen dice exactamente lo que tú quieres que diga la tuya.', hint:'Si no se te ocurre nadie, deja este campo en blanco.' },
+  { id:'q11', t:'texto', titulo:'¿Qué quieres que recuerde la gente de Elux dentro de diez años?', ayuda:'No el éxito, no las cifras. Lo que queda. La marca que deja un artista en las personas que lo vivieron.', hint:'La respuesta a esta pregunta guía todo lo demás.' },
+  { id:'q12', t:'texto', titulo:'¿Hay algo que quieras contarme que no te haya preguntado?', ayuda:'Sobre el proyecto, sobre cómo estás, sobre lo que esperas de estos vídeos o lo que te preocupa.', hint:'Este campo es completamente libre.' }
+];
+
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function startQ(){ renderQ(0); show('sq'); }
+function backToQ(){ renderQ(S.qi); show('sq'); }
+
+function renderQ(idx){
+  S.qi=idx;
+  const q=QS[idx];
+  const done=QS.filter(qq=>answered(qq.id)).length;
+  const pct=Math.round(done/QS.length*100);
+  document.getElementById('qhdr').textContent=(idx+1)+' / '+QS.length;
+  document.getElementById('prog').style.width=pct+'%';
+  const p2=document.getElementById('prog2'); if(p2) p2.style.width=pct+'%';
+  document.getElementById('mlbl').textContent='PREGUNTA '+(idx+1)+' DE '+QS.length;
+  document.getElementById('mpct').textContent=pct+'%';
+  const nav=document.getElementById('qnav');
+  if(nav){ nav.innerHTML=''; QS.forEach((qq,i)=>{ const li=document.createElement('li'); li.id='n'+i; li.textContent=(i+1)+'. '+qq.titulo.substring(0,28)+(qq.titulo.length>28?'…':''); li.onclick=()=>{saveQ();renderQ(i);}; if(i===idx) li.classList.add('cur'); else if(answered(qq.id)) li.classList.add('done'); nav.appendChild(li); }); }
+  let html='';
+  if(q.t==='texto'){
+    html=`<textarea class="q-ta" id="qta" placeholder="Escribe aquí...">${S.resp[q.id]||''}</textarea>${q.hint?`<div class="q-hint">${q.hint}</div>`:''}<div class="q-btns"><button class="btn g" onclick="sr('NO SÉ CÓMO EXPLICARLO')">No sé cómo explicarlo</button><button class="btn g" onclick="sr('NO APLICA')">No aplica</button></div>`;
+  } else if(q.t==='escala'){
+    const v=S.esc[q.id]||null;
+    html=`<div class="escala">${[1,2,3,4,5].map(n=>`<div class="eo${v===n?' sel':''}" onclick="se('${q.id}',${n})">${n}</div>`).join('')}</div><div class="e-lbl"><span>${q.a}</span><span style="text-align:right">${q.b}</span></div><div class="q-hint">1 es el extremo izquierdo, 5 el derecho.</div>`;
+  } else if(q.t==='refs'){
+    const lista=S.refs.map((r,i)=>`<div class="ref-tag" onclick="rmRef(${i})"><span>${r.length>44?r.substring(0,44)+'…':r}</span><span style="font-size:15px;margin-left:4px;">×</span></div>`).join('');
+    html=`<div class="ref-list" id="rlist">${lista||'<span style="font-size:12px;color:var(--textD);">Aún no has añadido ningún link</span>'}</div><div class="ref-row"><input type="url" id="rinp" placeholder="https://..." autocorrect="off" autocapitalize="none"/><button class="btn" onclick="addRef()">+</button></div>${q.hint?`<div class="q-hint">${q.hint}</div>`:''}`;
+  }
+  document.getElementById('qm').innerHTML=`<div class="q-n">PREGUNTA ${idx+1} DE ${QS.length}</div><div class="q-t">${q.titulo}</div><div class="q-h">${q.ayuda}</div>${html}<div class="q-nav"><button class="btn g" onclick="navP()" ${idx===0?'disabled':''}>← ANTERIOR</button><div style="flex:1"></div>${idx<QS.length-1?`<button class="btn p" onclick="navN()">SIGUIENTE →</button>`:`<button class="btn p" onclick="fin()">VER RESUMEN →</button>`}</div>`;
+  if(q.t==='texto'){ const ta=document.getElementById('qta'); if(ta) ta.addEventListener('input',function(){S.resp[q.id]=this.value;}); }
+  if(q.t==='refs'){ const ri=document.getElementById('rinp'); if(ri) ri.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addRef();}}); }
+}
+
+function answered(id){ const q=QS.find(q=>q.id===id); if(!q) return false; if(q.t==='texto') return !!(S.resp[id]||'').trim(); if(q.t==='escala') return !!S.esc[id]; if(q.t==='refs') return S.refs.length>0; return false; }
+function saveQ(){ const q=QS[S.qi]; if(q.t==='texto'){const e=document.getElementById('qta');if(e) S.resp[q.id]=e.value;} }
+function sr(v){ const q=QS[S.qi]; S.resp[q.id]=v; const e=document.getElementById('qta'); if(e) e.value=v; }
+function se(id,v){ S.esc[id]=v; document.querySelectorAll('.eo').forEach((e,i)=>e.classList.toggle('sel',i+1===v)); }
+function addRef(){ const i=document.getElementById('rinp'); if(!i) return; const v=i.value.trim(); if(!v) return; S.refs.push(v); i.value=''; rRefs(); }
+function rmRef(i){ S.refs.splice(i,1); rRefs(); }
+function rRefs(){ const e=document.getElementById('rlist'); if(!e) return; e.innerHTML=S.refs.length?S.refs.map((r,i)=>`<div class="ref-tag" onclick="rmRef(${i})"><span>${r.length>44?r.substring(0,44)+'…':r}</span><span style="font-size:15px;margin-left:4px;">×</span></div>`).join(''):'<span style="font-size:12px;color:var(--textD);">Aún no has añadido ningún link</span>'; }
+function navN(){ saveQ(); renderQ(S.qi+1); }
+function navP(){ saveQ(); renderQ(S.qi-1); }
+function fin(){ saveQ(); buildExport(); show('sx'); }
+
+function buildExport(){
+  const c=document.getElementById('exr'); c.innerHTML='';
+  QS.forEach(q=>{
+    let v='';
+    if(q.t==='texto') v=S.resp[q.id]||'';
+    else if(q.t==='escala'){ const n=S.esc[q.id]; v=n?`${n}/5 — ${n<=2?q.a:n>=4?q.b:'Intermedio'}`:''; }
+    else if(q.t==='refs') v=S.refs.join('\n');
+    const d=document.createElement('div'); d.className='ex-b';
+    d.innerHTML=`<div class="ex-bl">${q.titulo}</div><div class="ex-bv${v?'':' p'}">${v?v.replace(/\n/g,'<br>'):'Sin respuesta'}</div>`;
+    c.appendChild(d);
+  });
+}
+
+function mkJSON(){
+  const campos={};
+  QS.forEach(q=>{
+    let r='',e='SIN_RESPUESTA';
+    if(q.t==='texto'){ r=S.resp[q.id]||''; e=r==='NO SÉ CÓMO EXPLICARLO'?'NO_ARTICULADO':r==='NO APLICA'?'NO_APLICA':r.trim()?'DEFINIDO':'SIN_RESPUESTA'; }
+    else if(q.t==='escala'){ const v=S.esc[q.id]; if(v){r=v+'/5';e='DEFINIDO';} }
+    else if(q.t==='refs'){ r=S.refs.join(', '); e=S.refs.length?'DEFINIDO':'SIN_RESPUESTA'; }
+    campos[q.id]={pregunta:q.titulo,respuesta:r,estado:e};
+  });
+  const def=Object.values(campos).filter(c=>c.estado==='DEFINIDO').length;
+  return { sistema:'OMNI — BRIEF ELUX', cliente:'Xule (Elux)', tipo_proyecto:'AUDIOVISUAL — REDES SOCIALES', formatos:['VERTICAL (Reels/TikTok)','HORIZONTAL (YouTube/showcase)'], material_disponible:'Aprox. 200 clips — sesión 2h', fecha:new Date().toISOString().split('T')[0], referencias_externas:S.refs, campos, estadisticas:{total:QS.length,definidos:def,porcentaje:Math.round(def/QS.length*100)+'%'}, nota:'Brief generado por Xule (Elux). Adjuntar al Plan Maestro Universal.' };
+}
+
+let _js='', _fn='';
+
+function guardarBrief(){
+  const j=mkJSON();
+  _js=JSON.stringify(j,null,2);
+  _fn='brief_elux_'+new Date().toISOString().split('T')[0]+'.json';
+  if(iOS){ aModal(); return; }
+  try{
+    const b=new Blob([_js],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=_fn; a.click();
+    toast('Brief descargado — mándamelo cuando puedas');
+  } catch(e){ aModal(); }
+}
+
+function aModal(){
+  document.getElementById('mjson').textContent=_js.substring(0,600)+(_js.length>600?'\n\n[...]':'');
+  document.getElementById('minst').textContent=navigator.share?'Usa el botón COMPARTIR para enviármelo, o copia el contenido.':'Copia el contenido completo y pégalo en un mensaje para enviármelo.';
+  document.getElementById('btnShare').style.display=navigator.share?'inline-flex':'none';
+  document.getElementById('modal').classList.add('act');
+}
+function cModal(e){ if(!e||e.target===document.getElementById('modal')) document.getElementById('modal').classList.remove('act'); }
+
+async function copiarJSON(){
+  try{
+    await navigator.clipboard.writeText(_js);
+  } catch(e){
+    const t=document.createElement('textarea'); t.value=_js; t.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(t); t.focus(); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+  }
+  toast('Brief copiado — pégalo y mándamelo'); cModal();
+}
+
+async function compartir(){
+  if(!navigator.share) return;
+  try{ await navigator.share({title:'Brief Elux',text:_js}); toast('Brief compartido'); cModal(); }
+  catch(e){ if(e.name!=='AbortError') toast('No se pudo compartir'); }
+}
+
+let tt=null;
+function toast(m){ const e=document.getElementById('toast'); e.textContent=m; e.classList.add('vis'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('vis'),3200); }
+
+/* Asignación explícita a window — garantiza acceso desde onclick en cualquier WebView iOS */
+window.startQ=startQ; window.backToQ=backToQ; window.renderQ=renderQ;
+window.navN=navN; window.navP=navP; window.fin=fin;
+window.sr=sr; window.se=se; window.addRef=addRef; window.rmRef=rmRef;
+window.guardarBrief=guardarBrief; window.cModal=cModal;
+window.copiarJSON=copiarJSON; window.compartir=compartir;
+</script>
+</body>
+</html>
